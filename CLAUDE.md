@@ -101,7 +101,7 @@ Coördinaten: de DSO- en RP-API's werken in RD (EPSG:28992), Leaflet in WGS84. D
 - **Omgevingsplan-functies**: gegroepeerd per functiegroep (`omgGroepVan`, `omgSorteer`), erfgoed apart onderaan, en niets vooraf aangevinkt.
 - Blijft er na filteren één plan over, dan klapt dat open.
 - **Geen logo linksboven in de header.** Het logo staat alleen op het startscherm, in de PDF's en in het kaartje (`LOGO`).
-- **Samenvattingstekst bestemmingsplan**: de vaste zinnen staan in `bouwSamenvatting()`:
+- **Samenvattingstekst bestemmingsplan**: de vaste zinnen staan in `bouwSamenvatting()`. De tekst begint altijd met de Omgevingswet-inleiding (`OMG_INTRO`, dezelfde als bij het omgevingsplan), daarna:
   > Het object valt onder het vigerende bestemmingsplan '…'. Dit bestemmingsplan is {planstatus} door de {Gemeente X} op {datum}. Het object heeft op basis van dit plan de bestemming '…'.
 
   Daarna volgt per bestemming de bestemmingsomschrijving, en de tekst sluit af met "Conclusie: het huidig gebruik …". Verander deze zinnen alleen als de gebruiker dat vraagt.
@@ -109,6 +109,7 @@ Coördinaten: de DSO- en RP-API's werken in RD (EPSG:28992), Leaflet in WGS84. D
   - Elke lijst telt zelfstandig: hoofdniveau `a.`/`b.`/`c.`, subniveau `1.`/`2.`/`3.` (3 spaties ingesprongen), daaronder `-`.
   - Expliciete nummering uit de bron gaat voor: `start`, `value`, `type`, of een letter in de tekst zelf.
   - Losse `<ol>`'s achter elkaar tellen door, tenzij een item of tussenkop op `:` eindigt; dan wordt het een sublijst.
+  - Witregels (`regelsOpmaken`): alleen tussen alinea's, vóór en na een lijst. Binnen één lijst nooit, ook niet als een item een sublijst heeft. Alinea's die zelf met een letter beginnen (`<p>a. wonen;</p>` in oude HTML-regels) tellen als één lijst. Test: `.test/witregels.py` (kan ook een oude versie testen).
   - Dit was een echte bug (letters die doortelden over sublijsten heen, bij Breda Binnenstad Centrum-1 en Gemengd-2). Test na elke wijziging opnieuw met geneste lijsten.
 - "Bestemingsomschrijving" (tikfout in echte Breda-regels) moet ook herkend worden.
 

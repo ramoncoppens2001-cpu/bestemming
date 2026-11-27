@@ -1990,16 +1990,17 @@ function xhtmlNaarLijst(html, resetOp){
 
   return regelsOpmaken(regels);
 }
-// opmaak: witregel tussen alinea's en vóór een lijst op hoofdniveau;
-// heeft een hoofdniveau-item onderliggende regels, dan krijgen alle items van die lijst lucht
+// opmaak: witregel tussen alinea's, vóór een lijst en na een lijst.
+// Binnen één lijst nooit een witregel: a. b. c. staan direct onder elkaar, ook als een item een sublijst heeft.
+// Losse alinea's die zelf met een markering beginnen ("a. wonen;" als <p>, oude HTML-regels) tellen als één lijst.
 function regelsOpmaken(regels){
-  const ruim=new Set();
-  regels.forEach((r,i)=>{ if(r.ind===0&&r.lijst&&regels[i+1]&&regels[i+1].ind>0) ruim.add(r.lijst); });
+  const lijstVan=r=> r.lijst || (RE_MARKER.test(r.txt)&&!RE_KOP.test(r.txt) ? "letterlijk" : null);
   let out="", laatsteTop=null;
   regels.forEach((r,i)=>{
-    if(i>0) out+=(r.ind===0&&(!r.lijst||r.lijst!==laatsteTop||ruim.has(r.lijst)))?"\n\n":"\n";
+    const l=r.ind===0? lijstVan(r):null;
+    if(i>0) out+=(r.ind===0&&(!l||l!==laatsteTop))?"\n\n":"\n";
     out+=LIJST_INSPRING.repeat(r.ind)+r.txt;
-    if(r.ind===0) laatsteTop=r.lijst||null;
+    if(r.ind===0) laatsteTop=l;
   });
   return out;
 }
@@ -2493,7 +2494,8 @@ async function bouwSamenvatting(){
   const naamLijst=namen.map(n=>"'"+n+"'").join(" en ");
   // de plansoort in de vaste zin: gewoonlijk 'bestemmingsplan', anders bijv. 'inpassingsplan' of 'uitwerkingsplan'
   const soort=_lastBest.soort||"bestemmingsplan", w=planWoorden(soort);
-  let txt=`Het object valt onder ${w.het} vigerende ${soort} '${plan}'. ${w.dit} ${soort} is ${status} door de ${gem} op ${datum}. Het object heeft op basis van dit plan de bestemming ${naamLijst}.\n`;
+  // vaste inleiding over de Omgevingswet, dezelfde als bij het omgevingsplan
+  let txt=OMG_INTRO+"\n\n"+`Het object valt onder ${w.het} vigerende ${soort} '${plan}'. ${w.dit} ${soort} is ${status} door de ${gem} op ${datum}. Het object heeft op basis van dit plan de bestemming ${naamLijst}.\n`;
   for(const v of hoofd){
     let oms="";
     const hrefs=(v._links&&v._links.teksten)||[];
